@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cherif Gen | Serveurs Discord</title>
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;600;700&family=Orbitron:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* Réinitialisation et styles de base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: default;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            background: #000000;
+            color: #ffffff;
+            font-family: 'Exo 2', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            cursor: auto;
+        }
+        
+        /* Arrière-plan étoilé */
+        .star-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(30, 30, 60, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(30, 30, 60, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 80%, rgba(30, 30, 60, 0.1) 0%, transparent 50%),
+                #000000;
+        }
+        
+        .star {
+            position: absolute;
+            background-color: white;
+            border-radius: 50%;
+            animation: twinkle 4s infinite;
+        }
+        
+        /* Conteneur principal */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Header */
+        header {
+            padding: 40px 0 20px 0;
+            position: relative;
+            border-bottom: 1px solid rgba(100, 100, 255, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        .logo-section {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .logo-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 180px;
+            height: 60px;
+            background: radial-gradient(ellipse, rgba(100, 100, 255, 0.1) 0%, transparent 70%);
+            filter: blur(15px);
+            z-index: -1;
+        }
+        
+        .logo-main {
+            font-family: 'Orbitron', monospace;
+            font-size: 42px;
+            font-weight: 600;
+            color: #ffffff;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+            text-shadow: 0 0 10px rgba(100, 100, 255, 0.3);
+        }
+        
+        .logo-subtitle {
+            font-family: 'Exo 2', sans-serif;
+            font-size: 18px;
+            font-weight: 300;
+            color: #8888ff;
+            letter-spacing: 1px;
+        }
+        
+        .instructions {
+            text-align: center;
+            color: #8888ff;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        
+        /* Filtres de catégories */
+        .category-filters {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 30px 0 40px 0;
+            padding: 0 10px;
+        }
+        
+        .category-btn {
+            background: rgba(20, 20, 40, 0.4);
+            border: 1px solid rgba(100, 100, 255, 0.2);
+            color: #cccccc;
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-family: 'Orbitron', monospace;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(5px);
+        }
+        
+        .category-btn:hover {
+            background: rgba(30, 30, 60, 0.6);
+            color: #ffffff;
+            transform: translateY(-3px);
+        }
+        
+        .category-btn.active {
+            background: rgba(100, 100, 255, 0.2);
+            border-color: rgba(100, 100, 255, 0.5);
+            color: #ffffff;
+            box-shadow: 0 0 15px rgba(100, 100, 255, 0.3);
+        }
+        
+        /* Grille de serveurs */
+        .servers-container {
+            display: none;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            margin-bottom: 50px;
+        }
+        
+        .servers-container.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .category-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 32px;
+            color: #8888ff;
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+            padding-bottom: 15px;
+        }
+        
+        .category-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #6666ff, transparent);
+        }
+        
+        .servers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        /* Cartes de serveurs */
+        .server-card {
+            background: rgba(20, 20, 40, 0.3);
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid rgba(100, 100, 255, 0.1);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(5px);
+        }
+        
+        .server-card:hover {
+            border-color: rgba(100, 100, 255, 0.3);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .server-code {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(100, 100, 255, 0.2);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            font-family: monospace;
+            color: #88ff88;
+            word-break: break-all;
+            cursor: text;
+            transition: all 0.3s ease;
+        }
+        
+        .server-code:hover {
+            background: rgba(0, 0, 0, 0.6);
+            border-color: rgba(100, 100, 255, 0.4);
+        }
+        
+        .copy-btn {
+            background: rgba(100, 100, 255, 0.1);
+            border: 1px solid rgba(100, 100, 255, 0.3);
+            color: #8888ff;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-family: 'Exo 2', sans-serif;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .copy-btn:hover {
+            background: rgba(100, 100, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .copy-btn.copied {
+            background: rgba(100, 255, 100, 0.1);
+            border-color: rgba(100, 255, 100, 0.3);
+            color: #88ff88;
+        }
+        
+        .server-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .server-name {
+            font-family: 'Orbitron', monospace;
+            font-size: 20px;
+            color: #ffffff;
+        }
+        
+        .server-type {
+            background: rgba(100, 100, 255, 0.1);
+            color: #8888ff;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        /* Notification de copie */
+        .copy-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(20, 20, 40, 0.9);
+            border: 1px solid rgba(100, 100, 255, 0.3);
+            border-radius: 8px;
+            padding: 15px 25px;
+            color: #88ff88;
+            font-family: 'Exo 2', sans-serif;
+            z-index: 1000;
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .copy-notification.show {
+            transform: translateX(0);
+        }
+        
+        /* Footer */
+        footer {
+            padding: 40px 0;
+            border-top: 1px solid rgba(100, 100, 255, 0.1);
+            text-align: center;
+            position: relative;
+            margin-top: 50px;
+        }
+        
+        .footer-glow {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, rgba(100, 100, 255, 0.05) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .footer-text {
+            font-size: 14px;
+            color: #666666;
+            font-style: italic;
+            max-width: 500px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+        
+        /* Animations */
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .server-card {
+            animation: fadeIn 0.5s ease;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .servers-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .logo-main {
+                font-size: 36px;
+            }
+            
+            .category-filters {
+                gap: 10px;
+            }
+            
+            .category-btn {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+            
+            .servers-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .category-title {
+                font-size: 28px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .logo-main {
+                font-size: 32px;
+            }
+            
+            .category-filters {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .category-btn {
+                width: 200px;
+            }
+            
+            .server-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Arrière-plan étoilé -->
+    <div class="star-background" id="starBackground"></div>
+    
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="logo-section">
+                <div class="logo-glow"></div>
+                <h1 class="logo-main">Cherif Gen</h1>
+                <p class="logo-subtitle">Serveurs Discord Premium</p>
+            </div>
+            
+            <p class="instructions">Sélectionnez une catégorie pour afficher les serveurs Discord</p>
+            
+            <!-- Filtres de catégories -->
+            <div class="category-filters">
+                <button class="category-btn active" data-category="gag">GAG</button>
+                <button class="category-btn" data-category="adoptme">Adopt Me</button>
+                <button class="category-btn" data-category="mm2">Murder Mystery 2</button>
+                <button class="category-btn" data-category="jailbreak">JailBreak</button>
+                <button class="category-btn" data-category="dahood">Da Hood</button>
+                <button class="category-btn" data-category="bloxfruit">Blox Fruit</button>
+                <button class="category-btn" data-category="condo">Condo</button>
+                <button class="category-btn" data-category="sab">Sab</button>
+            </div>
+        </header>
+
+        <!-- Contenu principal -->
+        <main class="main-content">
+            <!-- GAG -->
+            <div id="gag-servers" class="servers-container active">
+                <h2 class="category-title">GAG - Serveurs Discord</h2>
+                <div class="servers-grid" id="gag-grid">
+                    <!-- Les serveurs seront générés par JavaScript -->
+                </div>
+            </div>
+            
+            <!-- Adopt Me -->
+            <div id="adoptme-servers" class="servers-container">
+                <h2 class="category-title">Adopt Me - Serveurs Discord</h2>
+                <div class="servers-grid" id="adoptme-grid"></div>
+            </div>
+            
+            <!-- Murder Mystery 2 -->
+            <div id="mm2-servers" class="servers-container">
+                <h2 class="category-title">Murder Mystery 2 - Serveurs Discord</h2>
+                <div class="servers-grid" id="mm2-grid"></div>
+            </div>
+            
+            <!-- JailBreak -->
+            <div id="jailbreak-servers" class="servers-container">
+                <h2 class="category-title">JailBreak - Serveurs Discord</h2>
+                <div class="servers-grid" id="jailbreak-grid"></div>
+            </div>
+            
+            <!-- Da Hood -->
+            <div id="dahood-servers" class="servers-container">
+                <h2 class="category-title">Da Hood - Serveurs Discord</h2>
+                <div class="servers-grid" id="dahood-grid"></div>
+            </div>
+            
+            <!-- Blox Fruit -->
+            <div id="bloxfruit-servers" class="servers-container">
+                <h2 class="category-title">Blox Fruit - Serveurs Discord</h2>
+                <div class="servers-grid" id="bloxfruit-grid"></div>
+            </div>
+            
+            <!-- Condo -->
+            <div id="condo-servers" class="servers-container">
+                <h2 class="category-title">Condo - Serveurs Discord</h2>
+                <div class="servers-grid" id="condo-grid"></div>
+            </div>
+            
+            <!-- Sab -->
+            <div id="sab-servers" class="servers-container">
+                <h2 class="category-title">Sab - Serveurs Discord</h2>
+                <div class="servers-grid" id="sab-grid"></div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer>
+            <div class="footer-glow"></div>
+            <p class="footer-text">Collection exclusive de serveurs Discord pour le beaming - Mise à jour régulière</p>
+        </footer>
+    </div>
+
+    <!-- Notification de copie -->
+    <div class="copy-notification" id="copyNotification">
+        Lien copié dans le presse-papier !
+    </div>
+
+    <script>
+        // Création des étoiles
+        const starBackground = document.getElementById('starBackground');
+        
+        for (let i = 0; i < 150; i++) {
+            const star = document.createElement('div');
+            star.classList.add('star');
+            
+            const size = Math.random() * 2 + 0.5;
+            star.style.width = `${size}px`;
+            star.style.height = `${size}px`;
+            
+            star.style.left = `${Math.random() * 100}%`;
+            star.style.top = `${Math.random() * 100}%`;
+            
+            const opacity = Math.random() * 0.7 + 0.3;
+            star.style.opacity = opacity;
+            
+            const duration = Math.random() * 4 + 2;
+            const delay = Math.random() * 5;
+            star.style.animation = `twinkle ${duration}s ease-in-out ${delay}s infinite`;
+            
+            starBackground.appendChild(star);
+        }
+        
+        // Données des serveurs Discord
+        const serversData = {
+            gag: [
+                "https://discord.gg/growagarden",
+                "https://discord.gg/stocknotifier"
+            ],
+            adoptme: [
+                "https://discord.gg/adoptme",
+                "https://discord.gg/anielica",
+                "https://discord.gg/biggames",
+                "https://discord.gg/traderie",
+                "https://discord.gg/amd",
+                "https://discord.gg/amv",
+                "https://discord.gg/jeffo",
+                "https://discord.gg/jenyasha",
+                "https://discord.gg/kronrbx",
+                "https://discord.gg/admtraders",
+                "https://discord.gg/amh",
+                "https://discord.gg/crosstrade",
+                "https://discord.gg/amtv",
+                "https://discord.gg/amp",
+                "https://discord.gg/madi-s-petsitting-1029927901845520425",
+                "https://discord.gg/roblox-central-1085314691703775232",
+                "https://discord.gg/roplex",
+                "https://discord.gg/starpets",
+                "https://discord.gg/32qkFhhHRW",
+                "https://discord.gg/JqcCt3QtfH",
+                "https://discord.gg/adoptmevalues",
+                "https://discord.gg/smoblox-squad-733082399520587777",
+                "https://discord.gg/hq33r5HrhB"
+            ],
+            mm2: [
+                "https://mm2values/",
+                "https://discord.gg/mm2",
+                "https://discord.gg/murdermystery2",
+                "https://discord.gg/murder-mystery-2-wiki-657257335751704638",
+                "https://discord.gg/supremevalues",
+                "https://discord.gg/acrylicmm2",
+                "https://discord.gg/mm2markets",
+                "https://discord.gg/robuxgw",
+                "https://discord.com/invite/mm2",
+                "https://discord.gg/roblox-central-1085314691703775232",
+                "https://discord.gg/celitime",
+                "https://discord.gg/luger",
+                "https://discord.gg/san-s-mm2-1170559872983633981",
+                "https://discord.gg/murdermystery",
+                "https://discord.gg/mm2deal",
+                "https://discord.gg/etrades",
+                "https://discord.gg/hRVr4wsS",
+                "https://discord.gg/mm2-rewards-1061851321830998166"
+            ],
+            jailbreak: [
+                "https://discord.gg/jailbreak",
+                "https://discord.gg/jbunion",
+                "https://discord.gg/lungless",
+                "https://discord.gg/jbvalues",
+                "https://discord.gg/jailbreaktrading",
+                "https://discord.gg/jailbreaktradingnetwork",
+                "https://discord.gg/jbvanta"
+            ],
+            dahood: [
+                "https://discord.gg/medusaw",
+                "https://discord.com/invite/hoodmodded",
+                "https://discord.gg/dht",
+                "https://discord.gg/roblox-central-1085314691703775232"
+            ],
+            bloxfruit: [
+                "https://discord.com/invite/srdark",
+                "https://discord.com/invite/tradings",
+                "https://discord.com/invite/fantasyplays",
+                "https://discord.com/invite/toslow",
+                "https://discord.gg/bloxtrade",
+                "https://discord.com/invite/bfhs",
+                "https://discord.com/invite/kitt",
+                "https://discord.gg/bloxzy",
+                "https://discord.gg/bfts",
+                "https://discord.com/invite/varietyjay",
+                "https://discord.gg/kenrblx",
+                "https://discord.gg/bloxuniverse",
+                "https://discord.gg/yJtMUucdpV",
+                "https://discord.gg/NkWFunW2kc",
+                "https://discord.gg/muS3KjJYFZ",
+                "https://discord.com/invite/xPuGzFYW4v",
+                "https://discord.gg/hohohub",
+                "https://discord.gg/eternaltrading",
+                "https://discord.gg/kySCgYq",
+                "https://discord.com/invite/enyu",
+                "https://discord.com/invite/jdJYwXQfyE",
+                "https://discord.com/invite/crGgj3PY29",
+                "https://discord.com/invite/YVgTwe4vcN",
+                "https://discord.com/invite/magicbus",
+                "https://discord.com/invite/yRMvq6aSMP",
+                "https://discord.gg/uzoth",
+                "https://discord.gg/zioles",
+                "https://discord.gg/bfhs",
+                "https://discord.gg/bloxy"
+            ],
+            condo: [
+                "https://discord.gg/robloxcondo",
+                "https://discord.gg/robloxcondos",
+                "https://discord.gg/xhub",
+                "https://discord.gg/rocondo",
+                "https://discord.gg/dynamo"
+            ],
+            sab: [
+                "https://discord.gg/stealarot",
+                "https://discord.gg/stealabrainrotserver",
+                "https://discord.gg/sammy",
+                "https://discord.gg/sab"
+            ]
+        };
+        
+        // Fonction pour générer un nom de serveur à partir de l'URL
+        function getServerName(url) {
+            // Extraire la partie après le dernier "/"
+            const parts = url.split('/');
+            let name = parts[parts.length - 1];
+            
+            // Nettoyer le nom
+            name = name.replace(/-/g, ' ');
+            name = name.charAt(0).toUpperCase() + name.slice(1);
+            
+            return name;
+        }
+        
+        // Fonction pour générer les cartes de serveurs
+        function generateServerCards() {
+            for (const category in serversData) {
+                const grid = document.getElementById(`${category}-grid`);
+                if (!grid) continue;
+                
+                const servers = [...new Set(serversData[category])]; // Éliminer les doublons
+                
+                servers.forEach((serverUrl, index) => {
+                    const serverName = getServerName(serverUrl);
+                    
+                    const card = document.createElement('div');
+                    card.className = 'server-card';
+                    card.style.animationDelay = `${index * 0.05}s`;
+                    
+                    card.innerHTML = `
+                        <div class="server-info">
+                            <span class="server-name">${serverName}</span>
+                            <span class="server-type">${category.toUpperCase()}</span>
+                        </div>
+                        <div class="server-code" onclick="copyToClipboard('${serverUrl}', this)">
+                            ${serverUrl}
+                        </div>
+                        <button class="copy-btn" onclick="copyToClipboard('${serverUrl}', this)">
+                            <span>📋</span> Copier le lien
+                        </button>
+                    `;
+                    
+                    grid.appendChild(card);
+                });
+            }
+        }
+        
+        // Gestion des boutons de catégorie
+        const categoryButtons = document.querySelectorAll('.category-btn');
+        const serverContainers = document.querySelectorAll('.servers-container');
+        
+        categoryButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const category = button.getAttribute('data-category');
+                
+                // Retirer la classe active de tous les boutons
+                categoryButtons.forEach(btn => btn.classList.remove('active'));
+                
+                // Ajouter la classe active au bouton cliqué
+                button.classList.add('active');
+                
+                // Cacher tous les conteneurs
+                serverContainers.forEach(container => {
+                    container.classList.remove('active');
+                });
+                
+                // Afficher le conteneur correspondant
+                const targetContainer = document.getElementById(`${category}-servers`);
+                if (targetContainer) {
+                    targetContainer.classList.add('active');
+                    
+                    // Faire défiler jusqu'au conteneur
+                    targetContainer.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+        
+        // Fonction de copie dans le presse-papier
+        function copyToClipboard(text, element) {
+            navigator.clipboard.writeText(text).then(() => {
+                // Afficher la notification
+                const notification = document.getElementById('copyNotification');
+                notification.classList.add('show');
+                
+                // Changer le bouton en "copié"
+                if (element.classList.contains('copy-btn')) {
+                    const originalText = element.innerHTML;
+                    element.innerHTML = '<span>✓</span> Copié !';
+                    element.classList.add('copied');
+                    
+                    setTimeout(() => {
+                        element.innerHTML = originalText;
+                        element.classList.remove('copied');
+                    }, 2000);
+                } else if (element.classList.contains('server-code')) {
+                    const originalColor = element.style.color;
+                    element.style.color = '#88ff88';
+                    
+                    setTimeout(() => {
+                        element.style.color = originalColor;
+                    }, 1000);
+                }
+                
+                // Cacher la notification après 2 secondes
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 2000);
+            }).catch(err => {
+                console.error('Erreur lors de la copie : ', err);
+            });
+        }
+        
+        // Initialiser les cartes de serveurs
+        generateServerCards();
+        
+        // Animation d'entrée des boutons
+        categoryButtons.forEach((button, index) => {
+            button.style.opacity = '0';
+            button.style.transform = 'translateY(20px)';
+            
+            setTimeout(() => {
+                button.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                button.style.opacity = '1';
+                button.style.transform = 'translateY(0)';
+            }, 100 + index * 100);
+        });
+    </script>
+</body>
+</html>
